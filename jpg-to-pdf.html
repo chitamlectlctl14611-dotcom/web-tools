@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<body>
+<h1>JPG → PDF</h1>
+<input type="file" id="imgInput" multiple>
+<button id="btn">Tạo PDF</button>
+
+<script src="https://unpkg.com/pdf-lib/dist/pdf-lib.min.js"></script>
+<script>
+btn.onclick = async () => {
+  const pdf = await PDFLib.PDFDocument.create();
+  for(const f of imgInput.files){
+    const b = await f.arrayBuffer();
+    const img = f.type.includes('png')
+      ? await pdf.embedPng(b)
+      : await pdf.embedJpg(b);
+    const page = pdf.addPage([img.width,img.height]);
+    page.drawImage(img,{x:0,y:0,width:img.width,height:img.height});
+  }
+  const bytes = await pdf.save();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([bytes]));
+  a.download = 'images.pdf';
+  a.click();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<body>
+<h1>PDF → JPG</h1>
+<input type="file" id="pdfInput" accept="application/pdf">
+<div id="out"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+pdfInput.onchange = async () => {
+  const buf = await pdfInput.files[0].arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({data:buf}).promise;
+  out.innerHTML = '';
+  for(let i=1;i<=pdf.numPages;i++){
+    const p = await pdf.getPage(i);
+    const v = p.getViewport({scale:2});
+    const c = document.createElement('canvas');
+    c.width = v.width; c.height = v.height;
+    await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
+    const img = document.createElement('img');
+    img.src = c.toDataURL('image/jpeg',0.9);
+    out.appendChild(img);
+    out.appendChild(document.createElement('hr'));
+  }
+}
+</script>
+</body>
+</html>
